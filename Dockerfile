@@ -34,8 +34,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Non-root user; DuckDB's httpfs extension is baked into the image here
 # so the container does not need to download it at startup.
+# NOTE: /home/appuser must be owned by appuser — the DuckDB INSTALL step
+# below (and the app's own INSTALL at runtime) writes ~/.duckdb, and
+# `useradd -m` alone left it root-owned in the Render build.
 RUN useradd -m -d /home/appuser appuser \
-    && chown -R appuser:appuser /app
+    && mkdir -p /home/appuser \
+    && chown -R appuser:appuser /home/appuser /app
 COPY --chown=appuser:appuser app/ ./app/
 COPY --chown=appuser:appuser entrypoint.sh ./entrypoint.sh
 RUN chmod +x ./entrypoint.sh
