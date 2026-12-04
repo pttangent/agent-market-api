@@ -1,0 +1,36 @@
+# Render Blueprint for the trades raw-tick API.
+# Free plan: 512 MB RAM, 0.1 CPU, sleeps after 15 min idle.
+# Deploy from the Git repo that holds this directory (see README.md);
+# Render builds the Dockerfile in the repo root, so keep Dockerfile,
+# requirements.txt, app/ and entrypoint.sh at the repo root (or adjust
+# dockerfilePath / dockerContext below).
+services:
+  - type: web
+    name: trades-raw-tick-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: MARKET_API_KEY
+        sync: false
+      - key: RCLONE_CONFIG_DRIVE_TOKEN
+        sync: false
+      # Optional: only set when the Drive token was minted with a custom
+      # OAuth client instead of rclone's built-in one.
+      - key: RCLONE_CONFIG_DRIVE_CLIENT_ID
+        sync: false
+      - key: RCLONE_CONFIG_DRIVE_CLIENT_SECRET
+        sync: false
+      # Defaults (override only if the data moves to another folder):
+      - key: DRIVE_ROOT_FOLDER_ID
+        value: 1WA3zOGmjGIpA2wqk8jL7xDuuhDx8ow81
+      - key: DUCKDB_MEMORY_LIMIT
+        value: 400MB
+      - key: DUCKDB_THREADS
+        value: "1"
+      - key: HOST
+        value: 0.0.0.0
+    # NOTE: Render sets PORT automatically; do not hardcode it.

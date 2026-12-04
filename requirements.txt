@@ -1,0 +1,6 @@
+# Runtime dependencies for the trades raw-tick API.
+# Pinned to the versions verified locally on 2026-12-04.
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+duckdb==1.4.2
+httpx==0.29.0
