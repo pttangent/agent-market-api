@@ -14,11 +14,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HOME=/home/appuser
 
 # rclone (pinned version) + curl (readiness probe in entrypoint.sh).
-ARG RCLONE_VERSION=1.76.0
+# NOTE: the ARG must NOT be named RCLONE_VERSION — rclone treats any
+# RCLONE_* env var as a flag, and RCLONE_VERSION maps to its boolean
+# --version flag, which breaks `rclone version` during the build.
+ARG RCLONE_VER=1.76.0
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates \
     && curl -fsSL -o /tmp/rclone.deb \
-        "https://downloads.rclone.org/v${RCLONE_VERSION}/rclone-v${RCLONE_VERSION}-linux-amd64.deb" \
+        "https://downloads.rclone.org/v${RCLONE_VER}/rclone-v${RCLONE_VER}-linux-amd64.deb" \
     && dpkg -i /tmp/rclone.deb \
     && rm /tmp/rclone.deb \
     && apt-get clean \
